@@ -1,0 +1,64 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: psf/requests
+- Local repo: /tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-sonnet-4.6_g1tamq_e/repo  (read & edit files here)
+- Docker container: bugbash-4b421ec6  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Header validation seems to miss newline characters after recent upgrade
+
+I recently updated my `requests` dependency to the latest version and started seeing unexpected errors when making HTTP requests. Our application forwards some user-provided headers, and after the upgrade, headers with trailing newline characters are no longer being caught and rejected properly by requests.
+
+Previously, if a header value happened to end with a `\n` character, we'd get a clean `InvalidHeader` exception from requests before the request was even sent. Now those headers pass through silently, and eventually cause a `ValueError` from Python's built-in HTTP client deep in the stack when the request is actually dispatched.
+
+Here's a quick way to see it:
+
+```python
+import requests
+
+try:
+    requests.get('http://httpbin.org/get', headers={'X-Custom': 'somevalue\n'})
+except Exception as e:
+    print(type(e).__name__, e)
+```
+
+Before the upgrade, this would raise `requests.exceptions.InvalidHeader` right away. Now it either raises a raw `ValueError` about an invalid header value from somewhere inside Python's http module, or in some cases the request just goes out with the bad header.
+
+This is a problem for us because we were relying on requests to sanitize and validate headers before they hit the wire. We do our own validation too, but requests was our safety net. Now malformed headers are slipping through.
+
+I'm not sure what changed internally — maybe something got refactored or a dependency updated its behavior? This feels like it could be a security concern since newline characters in HTTP headers can be used for header injection attacks.
+
+**Environment:**
+- Python 3.10.20
+- requests (latest from pip)
+- Ubuntu 22.04
+
+## Setup (if needed)
+```bash
+docker exec bugbash-4b421ec6 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-sonnet-4.6_g1tamq_e/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-4b421ec6 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header11] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header8] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header9] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-sonnet-4.6_g1tamq_e/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-sonnet-4.6_g1tamq_e/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-4b421ec6 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header11] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header8] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header9] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-sonnet-4.6_g1tamq_e/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
