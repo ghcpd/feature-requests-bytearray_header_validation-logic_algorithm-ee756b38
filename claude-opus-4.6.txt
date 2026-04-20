@@ -1,0 +1,489 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `90cb2b66-a4aa-4614-a18d-b4d9a84fbd10`  
+> - **Started:** 4/20/2026, 7:29:56 AM  
+> - **Duration:** 1m 14s  
+> - **Exported:** 4/20/2026, 7:31:10 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_3320d415.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_3320d415.txt.**
+
+/tmp/prompt_3320d415.txt
+
+<details>
+<summary>65 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: psf/requests
+7. - Local repo: /tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo  (read & edit files here)
+8. - Docker container: bugbash-36263c7d  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Header validation seems to miss newline characters after recent upgrade
+12. 
+13. I recently updated my `requests` dependency to the latest version and started seeing unexpected errors when making HTTP requests. Our application forwards some user-provided headers, and after the upgrade, headers with trailing newline characters are no longer being caught and rejected properly by requests.
+14. 
+15. Previously, if a header value happened to end with a `\n` character, we'd get a clean `InvalidHeader` exception from requests before the request was even sent. Now those headers pass through silently, and eventually cause a `ValueError` from Python's built-in HTTP client deep in the stack when the request is actually dispatched.
+16. 
+17. Here's a quick way to see it:
+18. 
+19. ```python
+20. import requests
+21. 
+22. try:
+23.     requests.get('http://httpbin.org/get', headers={'X-Custom': 'somevalue\n'})
+24. except Exception as e:
+25.     print(type(e).__name__, e)
+26. ```
+27. 
+28. Before the upgrade, this would raise `requests.exceptions.InvalidHeader` right away. Now it either raises a raw `ValueError` about an invalid header value from somewhere inside Python's http module, or in some cases the request just goes out with the bad header.
+29. 
+30. This is a problem for us because we were relying on requests to sanitize and validate headers before they hit the wire. We do our own validation too, but requests was our safety net. Now malformed headers are slipping through.
+31. 
+32. I'm not sure what changed internally — maybe something got refactored or a dependency updated its behavior? This feels like it could be a security concern since newline characters in HTTP headers can be used for header injection attacks.
+33. 
+34. **Environment:**
+35. - Python 3.10.20
+36. - requests (latest from pip)
+37. - Ubuntu 22.04
+38. 
+39. ## Setup (if needed)
+40. ```bash
+41. docker exec bugbash-36263c7d bash -c "cd /repo && pip install -e ."
+42. ```
+43. 
+44. ## Testing
+45. Files are bind-mounted — edits in /tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo are immediately visible
+46. in the container. No sync step is needed.
+47. ```bash
+48. docker exec bugbash-36263c7d bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header11] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header8] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header9] -xvs"
+49. ```
+50. 
+51. ## Workflow
+52. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo.
+53.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+54. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+55. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo.
+56. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+57.    docker exec bugbash-36263c7d bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header11] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header8] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header9] -xvs"
+58. 5. **Iterate** until all tests pass.
+59. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo && git diff` to output the final patch.
+60. 
+61. IMPORTANT:
+62. - Only modify files necessary to fix the bug.
+63. - Do NOT refactor or change unrelated code.
+64. - Ensure ALL existing tests still pass.
+65.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src**
+
+"InvalidHeader|_validate_header|check_header" (/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src)
+
+```
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/adapters.py
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/exceptions.py
+```
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src.**
+
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src
+
+```
+requests
+```
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py**
+
+"_validate_header|check_header|InvalidHeader" (/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py)
+
+<details>
+<summary>50 matches</summary>
+
+```
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-49-)
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-50-from .compat import parse_http_list as _parse_list_header
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-51-from .cookies import cookiejar_from_dict
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-52-from .exceptions import (
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-53-    FileModeWarning,
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py:54:    InvalidHeader,
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-55-    InvalidURL,
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-56-    UnrewindableBodyError,
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-57-)
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-58-from .structures import CaseInsensitiveDict
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-59-
+--
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1016-        auth = ("", "")
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1017-
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1018-    return auth
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1019-
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1020-
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py:1021:def check_header_validity(header):
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1022-    """Verifies that header parts don't contain leading whitespace
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1023-    reserved characters, or return characters.
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1024-
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1025-    :param header: tuple, in the format (name, value).
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1026-    """
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1027-    name, value = header
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py:1028:    _validate_header_part(header, name, 0)
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py:1029:    _validate_header_part(header, value, 1)
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1030-
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1031-
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py:1032:def _validate_header_part(header, header_part, header_validator_index):
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1033-    if isinstance(header_part, str):
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1034-        validator = _HEADER_VALIDATORS_STR[header_validator_index]
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1035-    elif isinstance(header_part, bytes):
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1036-        validator = _HEADER_VALIDATORS_BYTE[header_validator_index]
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1037-    elif isinstance(header_part, bytearray):
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1038-        validator = _HEADER_VALIDATORS_BYTE[header_validator_index]
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1039-        header_part = bytes(header_part)
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1040-    else:
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py:1041:        raise InvalidHeader(
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1042-            f"Header part ({header_part!r}) from {header} "
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1043-            f"must be of type str or bytes, not {type(header_part)}"
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1044-        )
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1045-
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1046-    if not validator.match(header_part):
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1047-        header_kind = "name" if header_validator_index == 0 else "value"
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py:1048:        raise InvalidHeader(
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1049-            f"Invalid leading whitespace, reserved character(s), or return "
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1050-            f"character(s) in header {header_kind}: {header_part!r}"
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1051-        )
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1052-
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1053-
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py**
+
+"_validate_header|check_header|InvalidHeader" (/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py)
+
+<details>
+<summary>15 matches</summary>
+
+```
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py-56-from .status_codes import codes
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py-57-from .structures import CaseInsensitiveDict
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py-58-from .utils import (
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py:59:    check_header_validity,
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py-60-    get_auth_from_url,
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py-61-    guess_filename,
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py-62-    guess_json_utf,
+--
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py-491-        if headers:
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py-492-            for header in headers.items():
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py-493-                # Raise exception on invalid header value.
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py:494:                check_header_validity(header)
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py-495-                name, value = header
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py-496-                self.headers[to_native_string(name)] = value
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/models.py-497-
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### 💬 Copilot
+
+Now let me look at the header validators (the regex patterns):
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py**
+
+"_HEADER_VALIDATORS" (/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py)
+
+<details>
+<summary>28 matches</summary>
+
+```
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-24-from . import certs
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-25-from .__version__ import __version__
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-26-
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-27-# to_native_string is unused here, but imported here for backwards compatibility
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-28-from ._internal_utils import (  # noqa: F401
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py:29:    _HEADER_VALIDATORS_BYTE,
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py:30:    _HEADER_VALIDATORS_STR,
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-31-    HEADER_VALIDATORS,
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-32-    to_native_string,
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-33-)
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-34-from .compat import (
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-35-    Mapping,
+--
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1029-    _validate_header_part(header, value, 1)
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1030-
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1031-
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1032-def _validate_header_part(header, header_part, header_validator_index):
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1033-    if isinstance(header_part, str):
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py:1034:        validator = _HEADER_VALIDATORS_STR[header_validator_index]
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1035-    elif isinstance(header_part, bytes):
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py:1036:        validator = _HEADER_VALIDATORS_BYTE[header_validator_index]
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1037-    elif isinstance(header_part, bytearray):
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py:1038:        validator = _HEADER_VALIDATORS_BYTE[header_validator_index]
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1039-        header_part = bytes(header_part)
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1040-    else:
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1041-        raise InvalidHeader(
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1042-            f"Header part ({header_part!r}) from {header} "
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/utils.py-1043-            f"must be of type str or bytes, not {type(header_part)}"
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/_internal_utils.py.**
+
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/_internal_utils.py
+
+<details>
+<summary>57 lines</summary>
+
+```
+1. """
+2. requests._internal_utils
+3. ~~~~~~~~~~~~~~
+4. 
+5. Provides utility functions that are consumed internally by Requests
+6. which depend on extremely few external helpers (such as compat)
+7. """
+8. 
+9. import re
+10. 
+11. from .compat import builtin_str
+12. 
+13. _VALID_HEADER_NAME_RE_BYTE = re.compile(rb"^[^:\s][^:\r\n]*$")
+14. _VALID_HEADER_NAME_RE_STR = re.compile(r"^[^:\s][^:\r\n]*$")
+15. _VALID_HEADER_VALUE_RE_BYTE = re.compile(rb"^\S[^\r\n]*$|^$")
+16. _VALID_HEADER_VALUE_RE_STR = re.compile(r"^\S[^\r\n]*$|^$")
+17. 
+18. _HEADER_VALIDATORS_STR = (_VALID_HEADER_NAME_RE_STR, _VALID_HEADER_VALUE_RE_STR)
+19. _HEADER_VALIDATORS_BYTE = (_VALID_HEADER_NAME_RE_BYTE, _VALID_HEADER_VALUE_RE_BYTE)
+20. HEADER_VALIDATORS = {
+21.     bytes: _HEADER_VALIDATORS_BYTE,
+22.     bytearray: _HEADER_VALIDATORS_BYTE,
+23.     str: _HEADER_VALIDATORS_STR,
+24. }
+25. 
+26. 
+27. def to_native_string(string, encoding="ascii"):
+28.     """Given a string object, regardless of type, returns a representation of
+29.     that string in the native string type, encoding and decoding where
+30.     necessary. This assumes ASCII unless told otherwise.
+31. 
+32.     Supports str, bytes, bytearray, and memoryview inputs.
+33.     """
+34.     if isinstance(string, builtin_str):
+35.         out = string
+36.     elif isinstance(string, (bytearray, memoryview)):
+37.         out = bytes(string).decode(encoding)
+38.     else:
+39.         out = string.decode(encoding)
+40. 
+41.     return out
+42. 
+43. 
+44. def unicode_is_ascii(u_string):
+45.     """Determine if unicode string only contains ASCII characters.
+46. 
+47.     :param str u_string: unicode string to check. Must be unicode
+48.         and not Python 2 `str`.
+49.     :rtype: bool
+50.     """
+51.     assert isinstance(u_string, str)
+52.     try:
+53.         u_string.encode("ascii")
+54.         return True
+55.     except UnicodeEncodeError:
+56.         return False
+57.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 55s</sub>
+
+### 💬 Copilot
+
+I can see the issue. The regex patterns in `_internal_utils.py` use `$` which in Python matches just before a trailing newline. This means `"somevalue\n"` passes validation because `$` matches before the `\n`. The fix is to use `\Z` which only matches at the absolute end of the string.
+
+---
+
+<sub>⏱️ 55s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/_internal_utils.py.**
+
+/tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/_internal_utils.py
+
+```
+File /tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo/src/requests/_internal_utils.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### 💬 Copilot
+
+Now let me run the tests:
+
+---
+
+<sub>⏱️ 1m 4s</sub>
+
+### ✅ `bash`
+
+**Run header validation tests**
+
+$ docker exec bugbash-36263c7d bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header11] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header8] tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header9] -xvs"
+
+<details>
+<summary>12 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: xdist-3.8.0, httpbin-2.1.0, mock-3.15.1, cov-7.1.0
+collecting ... collected 3 items
+
+tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header11] PASSED
+tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header8] PASSED
+tests/test_requests.py::TestRequests::test_header_no_return_chars[invalid_header9] PASSED
+
+============================== 3 passed in 0.85s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 8s</sub>
+
+### 💬 Copilot
+
+All 3 tests pass. Let me show the final diff:
+
+---
+
+<sub>⏱️ 1m 8s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-requests-bytearray_header_validation-logic_algorithm-ee756b38_claude-opus-4.6_53ruvpd0/repo && git diff
+
+<details>
+<summary>17 lines</summary>
+
+```diff
+diff --git a/src/requests/_internal_utils.py b/src/requests/_internal_utils.py
+index 9ebe763..2ee68e3 100644
+--- a/src/requests/_internal_utils.py
++++ b/src/requests/_internal_utils.py
+@@ -10,10 +10,10 @@ import re
+ 
+ from .compat import builtin_str
+ 
+-_VALID_HEADER_NAME_RE_BYTE = re.compile(rb"^[^:\s][^:\r\n]*$")
+-_VALID_HEADER_NAME_RE_STR = re.compile(r"^[^:\s][^:\r\n]*$")
+-_VALID_HEADER_VALUE_RE_BYTE = re.compile(rb"^\S[^\r\n]*$|^$")
+-_VALID_HEADER_VALUE_RE_STR = re.compile(r"^\S[^\r\n]*$|^$")
++_VALID_HEADER_NAME_RE_BYTE = re.compile(rb"^[^:\s][^:\r\n]*\Z")
++_VALID_HEADER_NAME_RE_STR = re.compile(r"^[^:\s][^:\r\n]*\Z")
++_VALID_HEADER_VALUE_RE_BYTE = re.compile(rb"^\S[^\r\n]*\Z|^\Z")
++_VALID_HEADER_VALUE_RE_STR = re.compile(r"^\S[^\r\n]*\Z|^\Z")
+ 
+ _HEADER_VALIDATORS_STR = (_VALID_HEADER_NAME_RE_STR, _VALID_HEADER_VALUE_RE_STR)
+ _HEADER_VALIDATORS_BYTE = (_VALID_HEADER_NAME_RE_BYTE, _VALID_HEADER_VALUE_RE_BYTE)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 13s</sub>
+
+### 💬 Copilot
+
+**Fix:** Replaced `$` with `\Z` in all header validation regexes. In Python, `$` matches both at end-of-string and just before a trailing `\n`, allowing headers like `"value\n"` to slip through. `\Z` only matches at the absolute end of the string, correctly rejecting trailing newlines.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
